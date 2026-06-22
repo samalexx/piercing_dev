@@ -1,0 +1,6 @@
+# Docker volumes
+mysql_data/
+
+# Projects (клон сайта)
+projects/
+!projects/.gitkeep

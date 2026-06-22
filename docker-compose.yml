@@ -1,0 +1,40 @@
+version: '3.9'
+services:
+  php-apache:
+    build:
+      context: .
+      dockerfile: ./etc/php8.2/Dockerfile
+    container_name: piercing-server
+    ports:
+      - "8080:80"
+    working_dir: /var/www/html
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: piercing_db
+      DB_USER: piercing_user
+      DB_PASS: piercing_pass
+      JWT_SECRET: piercing-dashboard-secret-2026
+    volumes:
+      - ./projects/piercing:/var/www/html
+      - ./etc/php8.2/config/php.ini:/usr/local/etc/php/conf.d/php.ini
+      - ./etc/apache/sites-enabled/site.conf:/etc/apache2/sites-enabled/site.conf
+    depends_on:
+      - db
+
+  db:
+    image: mysql:8.0
+    container_name: piercing-db
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: piercing_db
+      MYSQL_USER: piercing_user
+      MYSQL_PASSWORD: piercing_pass
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./projects/piercing/db/init:/docker-entrypoint-initdb.d
+
+volumes:
+  mysql_data:
